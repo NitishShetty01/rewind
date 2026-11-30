@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pt
+photos/
+last_seen.json
+last_seen.json.*
+BUILD_LOG.md
+DEFENSE_QA.md
+LABS.md
+PROJECT_PLAN.md
+TEAMMATE_TASKS.md
+evidence/
+my_esp32/

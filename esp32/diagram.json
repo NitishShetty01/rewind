@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "author": "Rewind - Where did I leave it?",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": { "env": "micropython-20260406-v1.28.0" } },
+
+    { "type": "wokwi-pushbutton", "id": "btnPhone", "top": 20, "left": 230, "attrs": { "color": "blue", "label": "Phone" } },
+    { "type": "wokwi-pushbutton", "id": "btnBottle", "top": 100, "left": 230, "attrs": { "color": "blue", "label": "Bottle" } },
+    { "type": "wokwi-pushbutton", "id": "btnCup", "top": 180, "left": 230, "attrs": { "color": "white", "label": "Cup" } },
+
+    { "type": "wokwi-pir-motion-sensor", "id": "pir", "top": -170, "left": 220, "attrs": { "delayTime": "5" } },
+    { "type": "wokwi-servo", "id": "servo", "top": -190, "left": -60, "attrs": { "horn": "single" } },
+
+    { "type": "wokwi-led", "id": "ledGreen", "top": -20, "left": -200, "attrs": { "color": "green", "label": "Found" } },
+    { "type": "wokwi-led", "id": "ledRed", "top": -20, "left": -150, "attrs": { "color": "red", "label": "Not found" } },
+    { "type": "wokwi-led", "id": "ledYellow", "top": -20, "left": -250, "attrs": { "color": "yellow", "label": "Watching" } },
+    { "type": "wokwi-resistor", "id": "rGreen", "top": 80, "left": -210, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "rRed", "top": 80, "left": -160, "rotate": 90, "attrs": { "value": "220" } },
+    { "type": "wokwi-resistor", "id": "rYellow", "top": 80, "left": -260, "rotate": 90, "attrs": { "value": "220" } },
+
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 200, "left": -180, "attrs": { "volume": "0.1" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "btnPhone:1.l", "esp:4", "blue", [] ],
+    [ "btnPhone:2.l", "esp:GND.2", "black", [] ],
+    [ "btnBottle:1.l", "esp:16", "gray", [] ],
+    [ "btnBottle:2.l", "esp:GND.2", "black", [] ],
+    [ "btnCup:1.l", "esp:17", "white", [] ],
+    [ "btnCup:2.l", "esp:GND.2", "black", [] ],
+
+    [ "pir:VCC", "esp:5V", "red", [] ],
+    [ "pir:OUT", "esp:13", "orange", [] ],
+    [ "pir:GND", "esp:GND.3", "black", [] ],
+
+    [ "servo:V+", "esp:5V", "red", [] ],
+    [ "servo:PWM", "esp:25", "orange", [] ],
+    [ "servo:GND", "esp:GND.3", "black", [] ],
+
+    [ "esp:18", "rGreen:2", "green", [] ],
+    [ "rGreen:1", "ledGreen:A", "green", [] ],
+    [ "ledGreen:C", "esp:GND.1", "black", [] ],
+    [ "esp:21", "rRed:2", "red", [] ],
+    [ "rRed:1", "ledRed:A", "red", [] ],
+    [ "ledRed:C", "esp:GND.1", "black", [] ],
+    [ "esp:22", "rYellow:2", "gold", [] ],
+    [ "rYellow:1", "ledYellow:A", "gold", [] ],
+    [ "ledYellow:C", "esp:GND.1", "black", [] ],
+
+    [ "buzzer:2", "esp:23", "purple", [] ],
+    [ "buzzer:1", "esp:GND.1", "black", [] ]
+  ],
+  "dependencies": {}
+}
