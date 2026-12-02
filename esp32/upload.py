@@ -4,6 +4,7 @@ import time
 
 import serial
 
+# Wokwi opens the ESP32's serial port here (see wokwi.toml)
 PORT = "rfc2217://localhost:4000"
 
 
@@ -18,6 +19,7 @@ def send_keys(keys, show_for=0.0):
 
 
 print("1) Waking the ESP32 up...")
+# Ctrl+C twice stops whatever is running, Ctrl+B gives the normal >>> prompt
 answer = send_keys(b"\x03\x03\x02\r\n", show_for=1.5)
 if ">>>" not in answer:
     print("   The ESP32 did not answer. Is the simulator running and its tab visible?")

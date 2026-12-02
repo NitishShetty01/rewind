@@ -3,23 +3,28 @@ import requests
 from machine import Pin, PWM
 from time import sleep_ms, ticks_ms, ticks_diff, ticks_add
 
+# pin numbers have to match diagram.json
 BUTTON_PINS = {"phone": 4, "bottle": 16, "cup": 17}
 PIR_PIN = 13
 GREEN_PIN, RED_PIN, YELLOW_PIN = 18, 21, 22
 BUZZER_PIN = 23
 SERVO_PIN = 25
 
+# a button "bounces" for a few ms when pressed, 50 ms covers that
 DEBOUNCE_MS = 50
 RESULT_SHOW_MS = 4000
 SERVO_REST = 90
+# pulse length in microseconds for 0 and 180 degrees
 SERVO_MIN_US = 544
 SERVO_MAX_US = 2400
 VOLUME = 16000
 
+# inside Wokwi, host.wokwi.internal means my laptop (127.0.0.1 would be the ESP32 itself)
 WIFI_SSID = "Wokwi-GUEST"
 SERVER = "http://host.wokwi.internal:5000"
 DEVICE = "wokwi-esp32"
 
+# (frequency in Hz, length in ms), 0 Hz = short pause
 SOUND_FOUND = [(880, 100), (0, 60), (1175, 180)]
 SOUND_NOT_FOUND = [(330, 450)]
 
@@ -27,11 +32,13 @@ SOUND_NOT_FOUND = [(330, 450)]
 class Button:
 
     def __init__(self, gpio):
+        # pull-up: pin reads 1 when idle and 0 while pressed
         self.pin = Pin(gpio, Pin.IN, Pin.PULL_UP)
         self.last_reading = self.pin.value()
         self.stable = self.last_reading
         self.last_change = ticks_ms()
 
+    # True only once per press, after the pin stayed the same for DEBOUNCE_MS
     def pressed(self, now):
         reading = self.pin.value()
         if reading != self.last_reading:
@@ -46,6 +53,7 @@ class Button:
 class Servo:
 
     def __init__(self, gpio):
+        # hobby servos want a pulse every 20 ms (50 Hz), the pulse length sets the angle
         self.pwm = PWM(Pin(gpio), freq=50)
 
     def angle(self, degrees):
@@ -54,6 +62,8 @@ class Servo:
         self.pwm.duty_ns(int(pulse_us * 1000))
 
 
+# plays the notes step by step from the main loop instead of sleeping,
+# so the buttons keep working while it beeps
 class Buzzer:
 
     def __init__(self, gpio):
@@ -93,6 +103,7 @@ def connect_wifi():
     wlan.active(True)
     wlan.connect(WIFI_SSID, "")
     print("Connecting to WiFi", end="")
+    # give up after about 10 s (40 x 250 ms)
     for _ in range(40):
         if wlan.isconnected():
             print(" OK, my IP:", wlan.ifconfig()[0])
@@ -103,6 +114,7 @@ def connect_wifi():
     return False
 
 
+# if the server is not running we get None back instead of a crash
 def post(path, data):
     data["device"] = DEVICE
     try:
@@ -144,6 +156,7 @@ result_until = None
 
 print("Rewind ready! Press Phone / Bottle / Cup, or click the PIR sensor.")
 
+# one loop = check buttons, switch the result off after 4 s, check the PIR, update the buzzer
 while True:
     now = ticks_ms()
 
@@ -171,6 +184,7 @@ while True:
         servo.angle(SERVO_REST)
         result_until = None
 
+    # only tell the server when the PIR changes, not on every loop
     motion = pir.value()
     if motion != last_pir:
         yellow.value(motion)

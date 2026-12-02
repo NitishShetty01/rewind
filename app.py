@@ -7,6 +7,7 @@ from flask import Flask, jsonify, render_template, request, send_from_directory
 import camera
 
 app = Flask(__name__)
+# the tests set this to False so they run without a webcam
 USE_CAMERA = True
 
 ITEMS = ["phone", "bottle", "cup"]
@@ -14,6 +15,7 @@ BASE = Path(__file__).parent
 MEMORY_FILE = BASE / "last_seen.json"
 PHOTOS = BASE / "photos"
 
+# history only lives in memory, last_seen is also saved to a file so it survives a restart
 events = []
 motion = False
 
@@ -31,6 +33,8 @@ def save_memory():
 last_seen = load_memory()
 
 
+# x goes from 0 (left of the photo) to 1 (right). the webcam faces me,
+# so its left is my right, that's why it's 180 minus
 def angle_for(x):
     return round(180 - x * 180)
 
@@ -40,6 +44,8 @@ def remember(item, x, photo=None):
     save_memory()
 
 
+# the camera sees the same cup every 0.5 s. only count it as news (new photo + history row)
+# if it moved more than 10% of the picture or the last entry is older than a minute
 def camera_saw(item, x, photo):
     old = last_seen.get(item)
     news = (old is None or abs(old["x"] - x) > 0.1 or time.time() - old["t"] > 60)
@@ -113,6 +119,7 @@ def motion_event():
     return jsonify(entry), 201
 
 
+# test route: pretend the camera saw something (used by the dashboard test buttons)
 @app.post("/api/seen")
 def seen_test():
     data = request.get_json(silent=True)
@@ -156,4 +163,5 @@ def home():
 
 if __name__ == "__main__":
     PHOTOS.mkdir(exist_ok=True)
+    # 0.0.0.0 so the simulated ESP32 can reach it, not only this laptop
     app.run(host="0.0.0.0", port=5000, debug=True, use_reloader=False)
