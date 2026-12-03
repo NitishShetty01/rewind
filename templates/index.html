@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rewind</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>Rewind <small>Where did I leave it?</small></h1>
+    <p id="status">Connecting to the server...</p>
+  </header>
+
+  <h2>My things</h2>
+  <section id="items" class="cards"></section>
+
+  <!-- these let us test the server without Wokwi or the webcam -->
+  <h2>Test buttons</h2>
+  <section class="tests">
+    <button data-url="/api/find" data-body='{"item": "phone"}'>Find phone</button>
+    <button data-url="/api/find" data-body='{"item": "bottle"}'>Find bottle</button>
+    <button data-url="/api/find" data-body='{"item": "cup"}'>Find cup</button>
+    <button data-url="/api/seen" data-body='{"item": "phone", "x": 0.2}' class="secondary">Pretend camera saw phone (left)</button>
+    <button data-url="/api/seen" data-body='{"item": "bottle", "x": 0.8}' class="secondary">Pretend camera saw bottle (right)</button>
+    <button data-url="/api/motion" data-body='{"state": "start"}' class="secondary">Motion start</button>
+    <button data-url="/api/motion" data-body='{"state": "stop"}' class="secondary">Motion stop</button>
+  </section>
+
+  <h2>History</h2>
+  <table>
+    <thead>
+      <tr><th>Time</th><th>Device</th><th>Event</th><th>Action</th><th>Outcome</th></tr>
+    </thead>
+    <tbody id="history"></tbody>
+  </table>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
